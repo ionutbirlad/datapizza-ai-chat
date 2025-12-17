@@ -1,73 +1,123 @@
-# React + TypeScript + Vite
+# Datapizza 🍕 – Frontend Technical Test (MVP)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Questo repository contiene un MVP frontend + backend realizzato come test tecnico per la posizione di **Frontend Engineer**.
 
-Currently, two official plugins are available:
+L’obiettivo del progetto è mostrare:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- integrazione frontend ↔ backend
+- gestione di una chat con streaming NDJSON
+- caricamento e visualizzazione documenti
+- organizzazione del codice e scelte architetturali
+- setup riproducibile tramite Docker
 
-## React Compiler
+Il progetto è strutturato come **monorepo** ed è pensato per essere avviato con un singolo comando.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Struttura del progetto
 
-## Expanding the ESLint configuration
+- **frontend/** – Frontend React (Vite + TypeScript)
+- **backend/** – Backend FastAPI (fornito)
+- **docker-compose.yml** – Orchestrazione dei servizi
+- **README.md** – Questo file
+- **LICENSE**
+- **.gitignore**
+- **eslint.config.js**
+- **.prettierrc**
+- **.prettierignore**
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Prerequisiti
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- Docker (>= 24)
+- Docker Compose (`docker compose`)
+- (Opzionale) Node.js >= 18 per avviare il frontend senza Docker
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Avvio rapido (consigliato)
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Dalla root del repository eseguire:
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+docker compose up --build
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Questo comando:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- builda le immagini frontend e backend
+- avvia entrambi i servizi
+- configura la comunicazione tra frontend e backend
+
+I servizi risultano disponibili ai seguenti indirizzi:
+
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:8000
+
+Il frontend utilizza un **proxy Vite** per inoltrare tutte le chiamate `/api/*` al backend, evitando problemi di CORS e configurazioni aggiuntive.
+
+## Avvii successivi
+
+Dopo la prima build, è sufficiente eseguire:
+
+docker compose up
+
+Il flag `--build` è necessario solo in caso di modifiche a:
+
+- Dockerfile
+- dipendenze (`package.json`, `pyproject.toml`, ecc.)
+
+## Persistenza dei dati
+
+Il backend utilizza il filesystem per la persistenza dei dati.  
+Grazie ai volumi Docker configurati, i dati persistono tra riavvii dei container e comandi `docker compose down` / `up`.
+
+I dati vengono persi solo utilizzando esplicitamente:
+
+docker compose down -v
+
+## Backend
+
+Il backend è un servizio **FastAPI** fornito come parte del test tecnico.
+
+Espone endpoint REST e streaming NDJSON, tra cui:
+
+- POST `/api/auth/login`
+- POST `/api/documents`
+- POST `/api/chat` (streaming NDJSON)
+- GET `/api/chat`
+- GET `/api/chat/{chat_id}`
+
+Il codice backend è contenuto nella cartella `backend/` ed è eseguito tramite Docker.
+
+## Frontend
+
+Il frontend è sviluppato con:
+
+- React
+- TypeScript
+- Vite
+- React Router
+- Zod (validazione degli input)
+
+Il frontend comunica con il backend esclusivamente tramite endpoint `/api/*`, senza utilizzare URL assoluti, grazie al proxy di sviluppo.
+
+## Tooling
+
+- ESLint (flat config)
+- Prettier
+- Docker / Docker Compose
+
+Le configurazioni di linting e formatting sono centralizzate nella root della repository.
+
+## Stato del progetto
+
+Al momento il progetto include:
+
+- setup monorepo
+- setup Docker completo
+- integrazione frontend ↔ backend
+- login mock
+- caricamento documenti
+- base UI frontend
+
+Le funzionalità rimanenti (chat streaming NDJSON, evidenziazione PDF, storico chat) sono in corso di implementazione e verranno documentate nei prossimi commit.
+
+## Note finali
+
+L’uso di strumenti GenAI è stato consentito e utilizzato come supporto allo sviluppo (debug, chiarimenti, refinement), mantenendo sempre il controllo delle scelte implementative.
+
+Per ulteriori dettagli tecnici, consultare i README specifici presenti nelle cartelle `frontend/` e `backend/`.
