@@ -1,0 +1,66 @@
+.appLayout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header e footer hanno altezza fissa */
+.appLayout > header,
+.appLayout > footer {
+  flex-shrink: 0;
+}
+
+/* Corpo centrale */
+.appLayout__body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Sidebar */
+.appLayout__sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+
+/* Contenuto principale */
+.appLayout__content {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  background: #fff;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .appLayout__sidebar {
+    width: 200px;
+  }
+
+  .appLayout__content {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .appLayout__body {
+    flex-direction: column;
+  }
+
+  .appLayout__sidebar {
+    width: 100%;
+    border-right: 0; /* non serve più */
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .appLayout__content {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .appLayout__content {
+    padding: 12px;
+  }
+}

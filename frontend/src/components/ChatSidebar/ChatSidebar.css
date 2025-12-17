@@ -1,0 +1,45 @@
+.chatSidebar {
+  height: 100%;
+  padding: 16px;
+  background: #fafafa;
+  border-right: 1px solid #e0e0e0;
+}
+
+.chatSidebar__title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.chatSidebar__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.chatSidebar__item {
+  padding: 8px 10px;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.chatSidebar__item:hover {
+  background: #eee;
+}
+
+.chatSidebar__item--active {
+  background: #ddd;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .chatSidebar {
+    padding: 12px;
+    border-right: 0; /* su mobile la gestiamo con border-bottom nel layout */
+  }
+
+  .chatSidebar__item {
+    padding: 10px;
+  }
+}
