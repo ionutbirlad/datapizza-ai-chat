@@ -1,0 +1,35 @@
+{
+  "name": "datapizza-ai-chat",
+  "version": "1.0.0",
+  "description": "Questo repository contiene un MVP frontend + backend realizzato come test tecnico per la posizione di **Frontend Engineer**.",
+  "main": "eslint.config.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "lint": "eslint frontend/src",
+    "format": "prettier --check frontend/src",
+    "format:fix": "prettier --write frontend/src"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ionutbirlad/datapizza-ai-chat.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ionutbirlad/datapizza-ai-chat/issues"
+  },
+  "homepage": "https://github.com/ionutbirlad/datapizza-ai-chat#readme",
+  "private": "true",
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "@typescript-eslint/eslint-plugin": "^8.50.0",
+    "@typescript-eslint/parser": "^8.50.0",
+    "eslint": "^9.39.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "globals": "^16.5.0",
+    "prettier": "^3.7.4"
+  }
+}
