@@ -12,15 +12,13 @@ export const router = createBrowserRouter([
     children: [
       {
         element: <GuestLayout />,
-        children: [
-          { path: '/', element: <LoginPage /> }, // login
-        ],
+        children: [{ path: '/', element: <LoginPage /> }],
       },
       {
         path: '/app',
         element: <AppLayout />,
         children: [
-          { path: 'chat', element: <ChatPage /> }, // /app/chat
+          { path: 'chat', element: <ChatPage /> },
           // più avanti: /app/chat/:chatId
         ],
       },
