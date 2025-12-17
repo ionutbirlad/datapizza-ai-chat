@@ -32,3 +32,14 @@
   background: #ddd;
   font-weight: 500;
 }
+
+@media (max-width: 768px) {
+  .chatSidebar {
+    padding: 12px;
+    border-right: 0; /* su mobile la gestiamo con border-bottom nel layout */
+  }
+
+  .chatSidebar__item {
+    padding: 10px;
+  }
+}

@@ -31,3 +31,36 @@
   overflow-y: auto;
   background: #fff;
 }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .appLayout__sidebar {
+    width: 200px;
+  }
+
+  .appLayout__content {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .appLayout__body {
+    flex-direction: column;
+  }
+
+  .appLayout__sidebar {
+    width: 100%;
+    border-right: 0; /* non serve più */
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .appLayout__content {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .appLayout__content {
+    padding: 12px;
+  }
+}
