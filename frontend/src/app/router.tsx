@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import RootLayout from '../layouts/RootLayout/RootLayout';
 import GuestLayout from '../layouts/GuestLayout/GuestLayout';
 import AppLayout from '../layouts/AppLayout/AppLayout';
@@ -23,6 +23,10 @@ export const router = createBrowserRouter([
           { path: 'chat', element: <ChatPage /> }, // /app/chat
           // più avanti: /app/chat/:chatId
         ],
+      },
+      {
+        path: '*',
+        element: <Navigate to="/" replace />,
       },
     ],
   },
