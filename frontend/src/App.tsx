@@ -1,6 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import LoginPage from './pages/LoginPage';
-import ChatPage from './pages/ChatPage';
+import LoginPage from './pages/LoginPage/LoginPage';
+import ChatPage from './pages/ChatPage/ChatPage';
 
 function App() {
   return (

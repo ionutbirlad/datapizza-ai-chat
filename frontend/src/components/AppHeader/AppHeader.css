@@ -1,0 +1,19 @@
+.appHeader {
+  height: 56px;
+  padding: 0 16px;
+  background: #111;
+  color: #fff;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.appHeader__brand {
+  font-weight: 600;
+}
+
+.appHeader__user {
+  font-size: 14px;
+  opacity: 0.8;
+}

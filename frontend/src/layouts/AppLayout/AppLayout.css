@@ -1,0 +1,33 @@
+.appLayout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header e footer hanno altezza fissa */
+.appLayout > header,
+.appLayout > footer {
+  flex-shrink: 0;
+}
+
+/* Corpo centrale */
+.appLayout__body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Sidebar */
+.appLayout__sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+
+/* Contenuto principale */
+.appLayout__content {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  background: #fff;
+}
