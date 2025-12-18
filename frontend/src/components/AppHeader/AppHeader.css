@@ -1,6 +1,6 @@
 .appHeader {
-  height: 56px;
-  padding: 0 16px;
+  height: 52px;
+  padding: 0 12px;
   background: #111;
   color: #fff;
 
@@ -11,24 +11,25 @@
 
 .appHeader__brand {
   font-weight: 600;
+  font-size: 14px;
 }
 
 .appHeader__user {
-  font-size: 14px;
+  font-size: 12px;
   opacity: 0.8;
 }
 
-@media (max-width: 480px) {
+@media (min-width: 481px) {
   .appHeader {
-    height: 52px;
-    padding: 0 12px;
+    height: 56px;
+    padding: 0 16px;
   }
 
   .appHeader__brand {
-    font-size: 14px;
+    font-size: unset;
   }
 
   .appHeader__user {
-    font-size: 12px;
+    font-size: 14px;
   }
 }
