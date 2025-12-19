@@ -23,6 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = (user: User) => {
     setUser(user);
+    setAuthState('authenticated');
   };
 
   const logout = () => {
