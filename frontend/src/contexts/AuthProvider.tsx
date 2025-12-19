@@ -53,7 +53,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return;
         }
 
-        setAuthState('authenticated');
         login({ name: 'Utente', isAuthenticated: true });
       } catch (err) {
         if (ignore) return;
