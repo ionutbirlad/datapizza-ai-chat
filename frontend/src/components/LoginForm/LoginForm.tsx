@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../../contexts/AuthProvider';
 import { loginSchema } from '../../utils/schemas/auth.schema';
-import { type LoginResponse } from '../../types/api';
+import { authApi } from '../../api/authApi';
 
 import Loader from '../../components/Loader/Loader';
 
@@ -19,8 +19,8 @@ export default function LoginForm() {
 
   const submitHandler = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
     if (loading) return;
+
     setLoading(true);
 
     const data = { userId: input ?? '' };
@@ -33,12 +33,7 @@ export default function LoginForm() {
     }
 
     try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_id: input }),
-        credentials: 'include',
-      });
+      const res = await authApi.login(input);
 
       if (!res.ok) {
         if (res.status === 422) setError('user_id non valido');
@@ -46,8 +41,7 @@ export default function LoginForm() {
         return;
       }
 
-      const data: LoginResponse = await res.json();
-      login({ name: data.user_id, isAuthenticated: true });
+      login({ name: res.data.user_id, isAuthenticated: true });
       navigate('/app/chat', { replace: true });
     } catch (err) {
       setError(`Failed to load data: ${err}`);
@@ -56,9 +50,7 @@ export default function LoginForm() {
     }
   };
 
-  if (loading) {
-    return <Loader loadingText="Caricamento..." />;
-  }
+  if (loading) return <Loader loadingText="Caricamento..." />;
 
   return (
     <form onSubmit={submitHandler} className="loginForm">

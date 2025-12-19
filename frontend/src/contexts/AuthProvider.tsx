@@ -1,6 +1,5 @@
-import { type ReactNode } from 'react';
-
-import { useState, useEffect, createContext, useContext } from 'react';
+import { type ReactNode, useState, useEffect, createContext, useContext } from 'react';
+import { documentsApi } from '../api/documentsApi';
 
 type User = {
   name: string;
@@ -26,9 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthState('authenticated');
   };
 
-  const logout = () => {
-    setUser({ name: '', isAuthenticated: false });
-  };
+  const logout = () => setUser({ name: '', isAuthenticated: false });
 
   useEffect(() => {
     let ignore = false;
@@ -37,11 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAuthState('loading');
 
       try {
-        const res = await fetch('/api/documents/?limit=1&offset=0', {
-          method: 'GET',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-        });
+        const res = await documentsApi.pingAuth();
 
         if (ignore) return;
 
@@ -75,7 +68,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// Hook to use anywhere
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) throw new Error('useAuth must be used within AuthContext');
