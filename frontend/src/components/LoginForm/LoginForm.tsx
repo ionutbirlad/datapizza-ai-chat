@@ -5,6 +5,8 @@ import { useAuth } from '../../contexts/AuthProvider';
 import { loginSchema } from '../../utils/schemas/auth.schema';
 import { type LoginResponse } from '../../types/api';
 
+import Loader from '../../components/Loader/Loader';
+
 import './LoginForm.css';
 
 export default function LoginForm() {
@@ -55,12 +57,7 @@ export default function LoginForm() {
   };
 
   if (loading) {
-    return (
-      <div className="loginForm__loader">
-        <div className="loginForm__loader-spinner" />
-        <p>Caricamento…</p>
-      </div>
-    );
+    return <Loader loadingText="Caricamento..." />;
   }
 
   return (
