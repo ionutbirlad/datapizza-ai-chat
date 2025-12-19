@@ -2,9 +2,9 @@ import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthProvider';
 
 export default function AuthGuard() {
-  const { user, authState, isCheckingAuth } = useAuth();
+  const { authState } = useAuth();
 
-  if (isCheckingAuth) {
+  if (authState === 'loading') {
     return (
       <div>
         <p>Controllo autorizzazione…</p>
@@ -12,11 +12,13 @@ export default function AuthGuard() {
     );
   }
 
-  if (!user.isAuthenticated && authState === 'notAuthenticated' && !isCheckingAuth) {
+  if (authState === 'notAuthenticated') {
     return <Navigate to="/" replace />;
   }
 
-  if (user.isAuthenticated && authState === 'authenticated' && !isCheckingAuth) {
+  if (authState === 'authenticated') {
     return <Outlet />;
   }
+
+  return <Navigate to="/" replace />;
 }

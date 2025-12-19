@@ -11,7 +11,6 @@ type AuthState = 'loading' | 'notAuthenticated' | 'authenticated';
 interface AuthContextValue {
   user: User;
   authState: AuthState;
-  isCheckingAuth: boolean;
   login: (_user: User) => void;
   logout: () => void;
 }
@@ -21,13 +20,19 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [authState, setAuthState] = useState<AuthState>('loading');
   const [user, setUser] = useState<User>({ name: '', isAuthenticated: false });
-  const [isCheckingAuth, setIsCheckingAuth] = useState(false);
+
+  const login = (user: User) => {
+    setUser(user);
+  };
+
+  const logout = () => {
+    setUser({ name: '', isAuthenticated: false });
+  };
 
   useEffect(() => {
     let ignore = false;
 
     async function checkAuthentication() {
-      setIsCheckingAuth(true);
       setAuthState('loading');
 
       try {
@@ -40,8 +45,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (ignore) return;
 
         if (!res.ok) {
-          if (res.status === 401 || res.status === 403) setAuthState('notAuthenticated');
-          logout();
+          if (res.status === 401 || res.status === 403) {
+            setAuthState('notAuthenticated');
+            logout();
+          }
           return;
         }
 
@@ -51,8 +58,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (ignore) return;
         logout();
         throw new Error(`Failed to load data: ${err}`);
-      } finally {
-        if (!ignore) setIsCheckingAuth(false);
       }
     }
 
@@ -63,16 +68,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const login = (user: User) => {
-    setUser(user);
-  };
-
-  const logout = () => {
-    setUser({ name: '', isAuthenticated: false });
-  };
-
   return (
-    <AuthContext.Provider value={{ user, authState, isCheckingAuth, login, logout }}>
+    <AuthContext.Provider value={{ user, authState, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
