@@ -13,7 +13,7 @@ export default function LoginForm() {
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { user, login } = useAuth();
 
   const submitHandler = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -66,6 +66,7 @@ export default function LoginForm() {
   return (
     <form onSubmit={submitHandler} className="loginForm">
       <h1 className="loginForm__title">Login</h1>
+      <h1 className="loginForm__title">{JSON.stringify(user.name)}</h1>
 
       <p className="loginForm__hint">Inserisci un identificativo per accedere alle chat.</p>
       <div className="loginForm__field">

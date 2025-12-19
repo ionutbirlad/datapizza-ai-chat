@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
+import AuthGuard from './AuthGuard';
 import RootLayout from '../layouts/RootLayout/RootLayout';
 import GuestLayout from '../layouts/GuestLayout/GuestLayout';
 import AppLayout from '../layouts/AppLayout/AppLayout';
@@ -16,10 +17,12 @@ export const router = createBrowserRouter([
       },
       {
         path: '/app',
-        element: <AppLayout />,
+        element: <AuthGuard />,
         children: [
-          { path: 'chat', element: <ChatPage /> },
-          // più avanti: /app/chat/:chatId
+          {
+            element: <AppLayout />,
+            children: [{ path: 'chat', element: <ChatPage /> }],
+          },
         ],
       },
       {
