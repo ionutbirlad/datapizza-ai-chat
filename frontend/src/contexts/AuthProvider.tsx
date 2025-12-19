@@ -1,0 +1,75 @@
+import { type ReactNode, useState, useEffect, createContext, useContext } from 'react';
+import { documentsApi } from '../api/documentsApi';
+
+type User = {
+  name: string;
+  isAuthenticated: boolean;
+};
+
+type AuthState = 'loading' | 'notAuthenticated' | 'authenticated';
+interface AuthContextValue {
+  user: User;
+  authState: AuthState;
+  login: (_user: User) => void;
+  logout: () => void;
+}
+
+const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [authState, setAuthState] = useState<AuthState>('loading');
+  const [user, setUser] = useState<User>({ name: '', isAuthenticated: false });
+
+  const login = (user: User) => {
+    setUser(user);
+    setAuthState('authenticated');
+  };
+
+  const logout = () => setUser({ name: '', isAuthenticated: false });
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function checkAuthentication() {
+      setAuthState('loading');
+
+      try {
+        const res = await documentsApi.pingAuth();
+
+        if (ignore) return;
+
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) {
+            setAuthState('notAuthenticated');
+            logout();
+          }
+          return;
+        }
+
+        login({ name: 'Utente', isAuthenticated: true });
+      } catch (err) {
+        if (ignore) return;
+        logout();
+        throw new Error(`Failed to load data: ${err}`);
+      }
+    }
+
+    checkAuthentication();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  return (
+    <AuthContext.Provider value={{ user, authState, login, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useAuth must be used within AuthContext');
+  return context;
+}

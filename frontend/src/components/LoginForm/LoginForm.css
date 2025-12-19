@@ -1,0 +1,98 @@
+.loginForm {
+  width: 90%;
+  padding: 16px;
+
+  background: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.loginForm__title {
+  margin: 0;
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.loginForm__hint {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #666;
+  text-align: center;
+}
+
+.loginForm__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.loginForm__label {
+  font-size: 0.85rem;
+  color: #333;
+}
+
+.loginForm__input {
+  padding: 10px 12px;
+  font-size: 0.95rem;
+
+  border: 1px solid #ccc;
+  border-radius: 4px;
+
+  outline: none;
+}
+
+.loginForm__input:focus {
+  border-color: #000;
+}
+
+.loginForm__error {
+  color: #d32f2f;
+  font-size: 0.85rem;
+}
+
+.loginForm__submit {
+  margin-top: 8px;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #fff;
+  background: #000;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.loginForm__submit:hover {
+  opacity: 0.9;
+}
+
+.loginForm__submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Loader */
+
+.loginForm__fullpage-loader {
+  position: fixed;
+  inset: 0;
+  background-color: #00000060;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.loginForm__fullpage-loader-spinner {
+}
+
+@media (min-width: 481px) {
+  .loginForm {
+    max-width: 360px;
+    width: 100%;
+    padding: 24px;
+  }
+}
