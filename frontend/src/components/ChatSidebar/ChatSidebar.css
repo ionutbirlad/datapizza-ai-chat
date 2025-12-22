@@ -23,6 +23,10 @@
   cursor: pointer;
 }
 
+.chatSidebar__item:not(:first-child) {
+  margin-top: 10px;
+}
+
 .chatSidebar__item:hover {
   background: #eee;
 }
