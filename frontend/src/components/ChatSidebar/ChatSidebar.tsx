@@ -1,6 +1,8 @@
 import { type Chat } from '../../types/chat';
 import { useChat } from '../../contexts/ChatProvider';
 
+import { getChatTitle } from '../../utils/helpers/functions';
+
 import './ChatSidebar.css';
 
 export default function ChatSidebar() {
@@ -26,7 +28,7 @@ export default function ChatSidebar() {
               className={`chatSidebar__item ${chat.id === activeChat && 'chatSidebar__item--active'}`}
               onClick={() => setActiveChat(chat.id)}
             >
-              {chat.id}
+              {getChatTitle(chat.response, 40)}
             </li>
           ))}
         </ul>

@@ -3,7 +3,6 @@ import { type ReactNode, useState, useEffect, createContext, useContext } from '
 import { type Chat } from '../types/chat';
 
 import { chatsApi } from '../api/chatsApi';
-
 interface ChatContextValue {
   chatList: Chat[] | null;
   activeChat: string | null;
