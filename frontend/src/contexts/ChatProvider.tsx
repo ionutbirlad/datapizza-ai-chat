@@ -9,7 +9,7 @@ interface ChatContextValue {
   isLoading: boolean;
   error: string | null;
   setActiveChat: (_chat: Chat) => void;
-  initializeNewChat: () => void;
+  initializeNewChat: (_query: string) => void;
   refreshChats: () => Promise<void>;
 }
 
@@ -66,8 +66,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const initializeNewChat = () => {
-    const temporaryChat = { id: 'temporary-id', response: '...' } as Chat;
+  const initializeNewChat = (query: string) => {
+    const temporaryChat = { id: 'temporary-id', response: '...', query } as Chat;
     setChatList((prev) => [...(prev ?? []), temporaryChat]);
     setActiveChat(temporaryChat);
   };

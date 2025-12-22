@@ -79,7 +79,7 @@ export default function ChatPage() {
     setMessages((prev) => [...prev, userMsg, assistantMsg]);
     setInput('');
     setIsStreaming(true);
-    initializeNewChat();
+    initializeNewChat(query);
 
     const controller = new AbortController();
     abortRef.current = controller;
