@@ -32,6 +32,17 @@
   font-weight: 500;
 }
 
+.chatSidebar__empty {
+  height: calc(100% - 32px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #666;
+  font-size: 14px;
+  padding: 12px;
+}
+
 @media (min-width: 769px) {
   .chatSidebar {
     padding: 16px;
