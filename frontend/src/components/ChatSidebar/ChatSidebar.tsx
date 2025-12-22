@@ -25,8 +25,8 @@ export default function ChatSidebar() {
           {chatList.map((chat: Chat) => (
             <li
               key={chat.id}
-              className={`chatSidebar__item ${chat.id === activeChat && 'chatSidebar__item--active'}`}
-              onClick={() => setActiveChat(chat.id)}
+              className={`chatSidebar__item ${chat.id === activeChat?.id && 'chatSidebar__item--active'}`}
+              onClick={() => setActiveChat(chat)}
             >
               {getChatTitle(chat.response, 40)}
             </li>

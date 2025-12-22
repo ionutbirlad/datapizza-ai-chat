@@ -5,17 +5,17 @@ import { type Chat } from '../types/chat';
 import { chatsApi } from '../api/chatsApi';
 interface ChatContextValue {
   chatList: Chat[] | null;
-  activeChat: string | null;
+  activeChat: Chat | null;
   isLoading: boolean;
   error: string | null;
-  setActiveChat: (_chatId: string) => void;
+  setActiveChat: (_chat: Chat) => void;
 }
 
 const ChatContext = createContext<ChatContextValue | undefined>(undefined);
 
 export function ChatProvider({ children }: { children: ReactNode }) {
   const [chatList, setChatList] = useState<Chat[] | null>(null);
-  const [activeChat, setActiveChat] = useState<string | null>(null);
+  const [activeChat, setActiveChat] = useState<Chat | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,7 +38,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
         setChatList(res.data);
         if (res.data.length > 0) {
-          setActiveChat(res.data[0].id);
+          setActiveChat(res.data[0]);
         }
 
         setIsLoading(false);
