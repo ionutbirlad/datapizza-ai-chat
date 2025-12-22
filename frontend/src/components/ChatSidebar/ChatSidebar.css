@@ -32,7 +32,7 @@
   font-weight: 500;
 }
 
-.chatSidebar__empty {
+.chatSidebar__state {
   height: calc(100% - 32px);
   display: flex;
   align-items: center;
