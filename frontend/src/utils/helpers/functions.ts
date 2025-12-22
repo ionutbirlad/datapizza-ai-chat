@@ -1,5 +1,5 @@
 export function getChatTitle(response: string, maxLength = 50): string {
-  if (!response) return 'Nuova conversazione';
+  if (!response) return '...';
 
   const clean = response
     // rimuove heading markdown ### ## #
@@ -8,7 +8,7 @@ export function getChatTitle(response: string, maxLength = 50): string {
     .replace(/\s+/g, ' ')
     .trim();
 
-  if (!clean) return 'Nuova conversazione';
+  if (!clean) return '...';
 
   if (clean.length <= maxLength) return clean;
 

@@ -26,60 +26,51 @@ export default function ChatPage() {
   const canSend = useMemo(() => !isStreaming && input.trim().length > 0, [isStreaming, input]);
 
   useEffect(() => {
+    if (!activeChat) {
+      setMessages([]);
+      return;
+    }
+
+    if (isStreaming) return;
+
     setMessages([
       {
-        id: `${activeChat?.id}-user`,
+        id: `${activeChat.id}-user`,
         role: 'user',
-        content: activeChat?.query,
+        content: activeChat.query ?? '',
         status: 'done',
       },
       {
-        id: `${activeChat?.id}-assistant`,
+        id: `${activeChat.id}-assistant`,
         role: 'assistant',
-        content: activeChat?.response,
+        content: activeChat.response ?? '',
         status: 'done',
       },
     ]);
-  }, [activeChat]);
+  }, [activeChat, activeChat?.id, isStreaming]);
 
   const handleSubmit = async () => {
     setError(null);
     if (!canSend) return;
 
-    // 1️⃣ abort eventuale stream precedente
     abortRef.current?.abort();
-
-    // 1️⃣bis: chiudi eventuale assistant rimasto streaming
-    setMessages((prev) => {
-      const copy = [...prev];
-      const last = copy[copy.length - 1];
-      if (last?.role === 'assistant' && last.status === 'streaming') {
-        copy[copy.length - 1] = { ...last, status: 'done' };
-      }
-      return copy;
-    });
 
     const query = input.trim();
 
-    const userMsg: ChatMessage = {
-      id: uid(),
-      role: 'user',
-      content: query,
-      status: 'done',
-    };
+    // ✅ 1) crea subito la nuova chat e ottieni l'id temp
+    const newChat = initializeNewChat(query);
 
-    const assistantId = uid();
-    const assistantMsg: ChatMessage = {
-      id: assistantId,
-      role: 'assistant',
-      content: '',
-      status: 'streaming',
-    };
+    // ✅ 2) reset thread su questa chat (non append a quello vecchio)
+    const userId = `${newChat.id}-user`;
+    const assistantId = `${newChat.id}-assistant`;
 
-    setMessages((prev) => [...prev, userMsg, assistantMsg]);
+    setMessages([
+      { id: userId, role: 'user', content: query, status: 'done' },
+      { id: assistantId, role: 'assistant', content: '', status: 'streaming' },
+    ]);
+
     setInput('');
     setIsStreaming(true);
-    initializeNewChat(query);
 
     const controller = new AbortController();
     abortRef.current = controller;
@@ -93,9 +84,7 @@ export default function ChatPage() {
         body: JSON.stringify({ query, history: [] }),
       });
 
-      if (!res.ok || !res.body) {
-        throw new Error(`HTTP ${res.status}`);
-      }
+      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -118,7 +107,7 @@ export default function ChatPage() {
           try {
             chunk = JSON.parse(line);
           } catch {
-            continue; // MVP: ignora righe non parseabili
+            continue;
           }
 
           if (chunk?.type === 'content' && typeof chunk.delta === 'string') {
@@ -128,15 +117,7 @@ export default function ChatPage() {
               const copy = [...prev];
               const idx = copy.findIndex((m) => m.id === assistantId);
               if (idx === -1) return prev;
-
-              const msg = copy[idx];
-              if (msg.role !== 'assistant') return prev;
-
-              copy[idx] = {
-                ...msg,
-                content: msg.content + delta,
-                status: 'streaming',
-              };
+              copy[idx] = { ...copy[idx], content: copy[idx].content + delta, status: 'streaming' };
               return copy;
             });
           }
@@ -148,26 +129,17 @@ export default function ChatPage() {
           }
         }
       }
-    } catch (e: any) {
-      if (e?.name !== 'AbortError') {
-        setError('Errore durante lo streaming.');
-      }
     } finally {
-      // 3️⃣ chiudi sempre lo stato dell’assistant
       setMessages((prev) => {
         const copy = [...prev];
         const idx = copy.findIndex((m) => m.id === assistantId);
         if (idx === -1) return prev;
-
-        const msg = copy[idx];
-        if (msg.role !== 'assistant') return prev;
-
-        copy[idx] = { ...msg, status: 'done' };
+        copy[idx] = { ...copy[idx], status: 'done' };
         return copy;
       });
 
       setIsStreaming(false);
-      await refreshChats();
+      await refreshChats(); // aggiorna la sidebar e seleziona ultima, come hai deciso
       abortRef.current = null;
     }
   };
