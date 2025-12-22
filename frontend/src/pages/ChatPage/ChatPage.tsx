@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, useEffect } from 'react';
 
 import ChatThread from '../../components/ChatThread/ChatThread';
 import ChatComposer from '../../components/ChatComposer/ChatComposer';
@@ -14,7 +14,7 @@ function uid() {
 }
 
 export default function ChatPage() {
-  const { initializeNewChat, refreshChats } = useChat();
+  const { activeChat, initializeNewChat, refreshChats } = useChat();
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -24,6 +24,23 @@ export default function ChatPage() {
   const abortRef = useRef<AbortController | null>(null);
 
   const canSend = useMemo(() => !isStreaming && input.trim().length > 0, [isStreaming, input]);
+
+  useEffect(() => {
+    setMessages([
+      {
+        id: `${activeChat?.id}-user`,
+        role: 'user',
+        content: activeChat?.query,
+        status: 'done',
+      },
+      {
+        id: `${activeChat?.id}-assistant`,
+        role: 'assistant',
+        content: activeChat?.response,
+        status: 'done',
+      },
+    ]);
+  }, [activeChat]);
 
   const handleSubmit = async () => {
     setError(null);

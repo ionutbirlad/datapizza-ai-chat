@@ -13,6 +13,6 @@ export type ChatMessageStatus = 'streaming' | 'done' | 'error';
 export type ChatMessage = {
   id: string;
   role: ChatMessageRole;
-  content: string;
+  content: string | undefined;
   status?: ChatMessageStatus;
 };
