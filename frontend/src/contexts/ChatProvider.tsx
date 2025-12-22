@@ -9,6 +9,8 @@ interface ChatContextValue {
   isLoading: boolean;
   error: string | null;
   setActiveChat: (_chat: Chat) => void;
+  initializeNewChat: () => void;
+  refreshChats: () => Promise<void>;
 }
 
 const ChatContext = createContext<ChatContextValue | undefined>(undefined);
@@ -19,44 +21,71 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const fetchChats = async (opts?: { preserveActive?: boolean }) => {
+    setIsLoading(true);
+
+    try {
+      const res = await chatsApi.getChatList();
+
+      if (!res.ok) {
+        setError('Errore durante il caricamento dei dati');
+        setIsLoading(false);
+        return;
+      }
+
+      setChatList(res.data);
+
+      // ✅ non resettare l'activeChat durante un refresh post-stream
+      const preserve = opts?.preserveActive ?? true;
+
+      if (!res.data.length) return;
+
+      if (!preserve) {
+        setActiveChat(res.data[0]);
+      } else {
+        setActiveChat(res.data[res.data.length - 1]);
+      }
+
+      setIsLoading(false);
+    } catch (err) {
+      setIsLoading(false);
+      throw new Error(`Failed to load data: ${err}`);
+    }
+  };
+
   useEffect(() => {
     let ignore = false;
 
-    async function fetchChats() {
-      setIsLoading(true);
-
-      try {
-        const res = await chatsApi.getChatList();
-
-        if (ignore) return;
-
-        if (!res.ok) {
-          setIsLoading(false);
-          setError('Errore durante il caricamento dei dati');
-          return;
-        }
-
-        setChatList(res.data);
-        if (res.data.length > 0) {
-          setActiveChat(res.data[0]);
-        }
-
-        setIsLoading(false);
-      } catch (err) {
-        if (ignore) return;
-        throw new Error(`Failed to load data: ${err}`);
-      }
-    }
-
-    fetchChats();
+    (async () => {
+      if (ignore) return;
+      await fetchChats({ preserveActive: true });
+    })();
 
     return () => {
       ignore = true;
     };
   }, []);
 
+  const initializeNewChat = () => {
+    const temporaryChat = { id: 'temporary-id', response: '...' } as Chat;
+    setChatList((prev) => [...(prev ?? []), temporaryChat]);
+    setActiveChat(temporaryChat);
+  };
+
+  const refreshChats = () => fetchChats({ preserveActive: true });
+
   return (
-    <ChatContext.Provider value={{ chatList, activeChat, isLoading, error, setActiveChat }}>
+    <ChatContext.Provider
+      value={{
+        chatList,
+        activeChat,
+        isLoading,
+        error,
+        setActiveChat,
+        initializeNewChat,
+        refreshChats,
+      }}
+    >
       {children}
     </ChatContext.Provider>
   );

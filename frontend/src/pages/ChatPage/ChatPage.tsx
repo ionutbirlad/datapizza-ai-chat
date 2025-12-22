@@ -2,6 +2,9 @@ import { useMemo, useRef, useState } from 'react';
 
 import ChatThread from '../../components/ChatThread/ChatThread';
 import ChatComposer from '../../components/ChatComposer/ChatComposer';
+
+import { useChat } from '../../contexts/ChatProvider';
+
 import type { ChatMessage } from '../../types/chat';
 
 import './ChatPage.css';
@@ -11,6 +14,8 @@ function uid() {
 }
 
 export default function ChatPage() {
+  const { initializeNewChat, refreshChats } = useChat();
+
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
@@ -57,6 +62,7 @@ export default function ChatPage() {
     setMessages((prev) => [...prev, userMsg, assistantMsg]);
     setInput('');
     setIsStreaming(true);
+    initializeNewChat();
 
     const controller = new AbortController();
     abortRef.current = controller;
@@ -144,6 +150,7 @@ export default function ChatPage() {
       });
 
       setIsStreaming(false);
+      await refreshChats();
       abortRef.current = null;
     }
   };
