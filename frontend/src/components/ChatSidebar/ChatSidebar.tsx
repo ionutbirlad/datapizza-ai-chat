@@ -4,7 +4,7 @@ import { useChat } from '../../contexts/ChatProvider';
 import './ChatSidebar.css';
 
 export default function ChatSidebar() {
-  const { chatList } = useChat();
+  const { chatList, activeChat, setActiveChat } = useChat();
 
   return (
     <div className="chatSidebar">
@@ -21,7 +21,11 @@ export default function ChatSidebar() {
       ) : (
         <ul className="chatSidebar__list">
           {chatList.map((chat: Chat) => (
-            <li key={chat.id} className="chatSidebar__item chatSidebar__item--active">
+            <li
+              key={chat.id}
+              className={`chatSidebar__item ${chat.id === activeChat && 'chatSidebar__item--active'}`}
+              onClick={() => setActiveChat(chat.id)}
+            >
               {chat.id}
             </li>
           ))}

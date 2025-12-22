@@ -6,14 +6,17 @@ import { chatsApi } from '../api/chatsApi';
 
 interface ChatContextValue {
   chatList: Chat[] | null;
+  activeChat: string | null;
   isLoading: boolean;
   error: string | null;
+  setActiveChat: (_chatId: string) => void;
 }
 
 const ChatContext = createContext<ChatContextValue | undefined>(undefined);
 
 export function ChatProvider({ children }: { children: ReactNode }) {
   const [chatList, setChatList] = useState<Chat[] | null>(null);
+  const [activeChat, setActiveChat] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,6 +38,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         }
 
         setChatList(res.data);
+        if (res.data.length > 0) {
+          setActiveChat(res.data[0].id);
+        }
+
         setIsLoading(false);
       } catch (err) {
         if (ignore) return;
@@ -50,7 +57,9 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <ChatContext.Provider value={{ chatList, isLoading, error }}>{children}</ChatContext.Provider>
+    <ChatContext.Provider value={{ chatList, activeChat, isLoading, error, setActiveChat }}>
+      {children}
+    </ChatContext.Provider>
   );
 }
 
