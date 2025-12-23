@@ -1,0 +1,126 @@
+.chatMessage {
+  display: flex;
+  width: 100%;
+}
+
+.chatMessage--user {
+  justify-content: flex-end;
+}
+
+.chatMessage--assistant {
+  justify-content: flex-start;
+}
+
+.chatMessage__bubble {
+  max-width: 720px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.chatMessage--user .chatMessage__bubble {
+  background: #f1f5ff;
+  border-color: rgba(0, 0, 0, 0.06);
+}
+
+.chatMessage__text {
+  word-break: break-word;
+}
+
+.chatMessage__cursor {
+  display: inline-block;
+  width: 8px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: rgba(0, 0, 0, 0.45);
+  animation: chatMessageBlink 1s step-end infinite;
+}
+
+.chatMessageContent :is(p, ul, ol, pre, table, blockquote) {
+  margin: 0.5rem 0;
+}
+
+.chatMessageContent ul,
+.chatMessageContent ol {
+  padding-left: 1.25rem;
+}
+
+/* inline code */
+.chatMessageContent code {
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+    monospace;
+  font-size: 0.95em;
+  background: #f5f5f5;
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+  white-space: normal;
+}
+
+/* code block */
+.chatMessageContent pre {
+  padding: 0.75rem;
+  overflow: auto;
+  background: #f5f5f5;
+  border-radius: 6px;
+  white-space: pre;
+}
+
+.chatMessageContent pre code {
+  display: block;
+  padding: 0;
+  background: transparent;
+}
+
+/* tables (Markdown/HTML) */
+
+.chatMessageContent table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.95rem;
+}
+
+.chatMessageContent thead {
+  background-color: #f3f3f3;
+}
+
+.chatMessageContent th,
+.chatMessageContent td {
+  border: 1px solid #ddd;
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+  white-space: normal;
+}
+
+.chatMessageContent th {
+  font-weight: 600;
+}
+
+.chatMessageContent tbody tr:nth-child(even) {
+  background-color: #fafafa;
+}
+
+/* handle overflow on small screens */
+.chatMessageContent table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+pre,
+code {
+  white-space: normal;
+}
+
+@keyframes chatMessageBlink {
+  50% {
+    opacity: 0;
+  }
+}

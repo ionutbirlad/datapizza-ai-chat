@@ -1,0 +1,50 @@
+.chatComposer {
+  padding: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  background: #f9f9f9;
+}
+
+.chatComposer__inner {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.chatComposer__input {
+  flex: 1;
+  resize: none;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: #fff;
+  outline: none;
+}
+
+.chatComposer__input:focus {
+  border-color: rgba(0, 0, 0, 0.24);
+}
+
+.chatComposer__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.chatComposer__button {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 0;
+  background: #222;
+  color: #fff;
+  cursor: pointer;
+}
+
+.chatComposer__button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.chatComposer__button--secondary {
+  background: #666;
+}

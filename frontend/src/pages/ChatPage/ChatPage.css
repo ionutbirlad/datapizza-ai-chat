@@ -1,0 +1,40 @@
+.chatPage {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.chatPage__header {
+  margin-bottom: 8px;
+}
+
+.chatPage__title {
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+.chatPage__hint {
+  margin-top: 4px;
+  color: #555;
+  font-size: 0.95rem;
+}
+
+.chatPage__error {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid rgba(210, 40, 40, 0.25);
+  color: #b3261e;
+}
+
+.chatPage__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0; /* importante per overflow */
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
