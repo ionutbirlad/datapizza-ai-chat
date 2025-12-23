@@ -57,10 +57,10 @@ export default function ChatPage() {
 
     const query = input.trim();
 
-    // ✅ 1) crea subito la nuova chat e ottieni l'id temp
+    // create temporary chat and get mock ID
     const newChat = initializeNewChat(query);
 
-    // ✅ 2) reset thread su questa chat (non append a quello vecchio)
+    // reset thread on this chat without appending on the old one
     const userId = `${newChat.id}-user`;
     const assistantId = `${newChat.id}-assistant`;
 
@@ -139,7 +139,7 @@ export default function ChatPage() {
       });
 
       setIsStreaming(false);
-      await refreshChats(); // aggiorna la sidebar e seleziona ultima, come hai deciso
+      await refreshChats(); // update sidebar and set last chat as active
       abortRef.current = null;
     }
   };

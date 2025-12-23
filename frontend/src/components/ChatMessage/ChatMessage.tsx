@@ -1,4 +1,7 @@
+import ChatMessageRenderer from '../ChatMessageRenderer/ChatMessageRenderer';
+
 import type { ChatMessage as ChatMessageType } from '../../types/chat';
+
 import './ChatMessage.css';
 
 export default function ChatMessage({ message }: { message: ChatMessageType }) {
@@ -8,7 +11,17 @@ export default function ChatMessage({ message }: { message: ChatMessageType }) {
     <div className={`chatMessage ${isUser ? 'chatMessage--user' : 'chatMessage--assistant'}`}>
       <div className="chatMessage__bubble">
         <p className="chatMessage__text">
-          {message.content || (message.status === 'streaming' ? '…' : '')}
+          <div className="chatMessageContent">
+            <ChatMessageRenderer
+              content={
+                message.content && message.content.length > 0
+                  ? message.content
+                  : message.status === 'streaming'
+                    ? '…'
+                    : ''
+              }
+            />
+          </div>
         </p>
 
         {message.status === 'streaming' && (

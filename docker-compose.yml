@@ -14,6 +14,9 @@ services:
       - '5173:5173'
     volumes:
       - ./frontend:/app
+      # Keep node_modules in a Docker volume (NOT from host).
+      # All npm installs must be executed inside the running container:
+      #   docker compose exec frontend npm i <package>
       - /app/node_modules
     depends_on:
       - backend
