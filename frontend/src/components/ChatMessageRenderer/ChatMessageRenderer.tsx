@@ -9,7 +9,14 @@ type Props = {
 
 export default function ChatMessageRenderer({ content }: Props) {
   return (
-    <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw, rehypeSanitize]}>
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm]}
+      rehypePlugins={[rehypeRaw, rehypeSanitize]}
+      // avoid hydration mismatch
+      components={{
+        p: ({ children }) => <div>{children}</div>,
+      }}
+    >
       {content}
     </ReactMarkdown>
   );

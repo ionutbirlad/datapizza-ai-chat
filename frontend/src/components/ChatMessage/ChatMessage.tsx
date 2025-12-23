@@ -10,7 +10,7 @@ export default function ChatMessage({ message }: { message: ChatMessageType }) {
   return (
     <div className={`chatMessage ${isUser ? 'chatMessage--user' : 'chatMessage--assistant'}`}>
       <div className="chatMessage__bubble">
-        <p className="chatMessage__text">
+        <div className="chatMessage__text">
           <div className="chatMessageContent">
             <ChatMessageRenderer
               content={
@@ -22,7 +22,7 @@ export default function ChatMessage({ message }: { message: ChatMessageType }) {
               }
             />
           </div>
-        </p>
+        </div>
 
         {message.status === 'streaming' && (
           <span className="chatMessage__cursor" aria-hidden="true" />
