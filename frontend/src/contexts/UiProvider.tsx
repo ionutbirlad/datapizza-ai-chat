@@ -1,6 +1,7 @@
 import { type ReactNode, createContext, useContext, useMemo, useState } from 'react';
 
 import Modal from '../components/Modal/Modal';
+import DocumentsUploadForm from '../components/DocumentsUploadForm/DocumentsUploadForm';
 
 type UiModal = 'documentsUpload' | null;
 
@@ -33,7 +34,8 @@ export function UiProvider({ children }: { children: ReactNode }) {
 
       <Modal isOpen={modal === 'documentsUpload'} title="Carica documenti" onClose={closeModal}>
         <div>
-          <p>Seleziona uno o più PDF e caricali.</p>
+          {/* <p>Seleziona uno o più PDF e caricali.</p> */}
+          <DocumentsUploadForm />
         </div>
       </Modal>
     </UiContext.Provider>

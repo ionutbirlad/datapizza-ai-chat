@@ -1,0 +1,56 @@
+.documentsUpload {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.documentsUpload__label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.documentsUpload__label input[type='file'] {
+  font-size: 13px;
+}
+
+.documentsUpload__fileList {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 13px;
+  color: #333;
+}
+
+.documentsUpload__fileList li {
+  margin: 2px 0;
+  word-break: break-word;
+}
+
+.documentsUpload__error {
+  font-size: 13px;
+  color: #c0392b;
+}
+
+.documentsUpload__success {
+  font-size: 13px;
+  color: #2e7d32;
+}
+
+.documentsUpload button {
+  align-self: flex-start;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  background: #f1f5ff;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.documentsUpload button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
