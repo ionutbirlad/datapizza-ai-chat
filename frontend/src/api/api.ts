@@ -4,18 +4,22 @@ type ApiResult<T> =
 
 type ApiOptions = {
   method?: 'GET' | 'POST';
-  body?: unknown;
+  body?: unknown; // JSON body
+  formData?: FormData; // multipart body
 };
 
 export async function api<T>(url: string, options: ApiOptions = {}): Promise<ApiResult<T>> {
+  const isMultipart = !!options.formData;
+
   const res = await fetch(url, {
     method: options.method ?? 'GET',
-    headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
-    body: options.body ? JSON.stringify(options.body) : undefined,
+    headers: isMultipart ? undefined : { 'Content-Type': 'application/json' },
+    body: isMultipart ? options.formData : options.body ? JSON.stringify(options.body) : undefined,
   });
 
   if (!res.ok) {
+    // MVP: non forziamo il parse dell'errore qui, basta lo status
     return { ok: false, status: res.status };
   }
 

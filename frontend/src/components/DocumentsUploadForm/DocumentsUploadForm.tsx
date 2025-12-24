@@ -1,5 +1,7 @@
 import React, { useRef, useState } from 'react';
 
+import { documentsApi } from '../../api/documentsApi';
+
 import './DocumentsUploadForm.css';
 
 export default function DocumentsUploadForm() {
@@ -41,7 +43,7 @@ export default function DocumentsUploadForm() {
       const fd = new FormData();
       files.forEach((f) => fd.append('files', f));
 
-      const res = await fetch('/api/documents/', { method: 'POST', body: fd });
+      const res = await documentsApi.uploadDocuments(fd);
 
       if (!res.ok) {
         let msg = `Upload fallito (HTTP ${res.status}).`;
