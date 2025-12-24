@@ -99,73 +99,23 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     onDelta: (_delta: string) => void,
     onError?: (_message: string) => void,
   ) => {
-    const controller = new AbortController();
+    const { controller, done } = chatsApi.sendMessageStream(query, onDelta, (msg) => {
+      if (onError) onError(msg);
+      else notifyError(msg);
+    });
 
-    const done = (async () => {
-      const res = await fetch('/api/chat/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        signal: controller.signal,
-        body: JSON.stringify({ query, history: [] }),
-      });
-
-      if (!res.ok || !res.body) {
-        const msg = `Errore chat (HTTP ${res.status}).`;
-        const shouldBeGlobal = res.status >= 500 || res.status === 0;
-
-        if (shouldBeGlobal) notifyError(msg);
-        else onError?.(msg);
-
-        return;
-      }
-
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-
+    const wrappedDone = (async () => {
       try {
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-
-          buffer += decoder.decode(value, { stream: true });
-
-          const lines = buffer.split('\n');
-          buffer = lines.pop() ?? '';
-
-          for (const rawLine of lines) {
-            const line = rawLine.replace(/\r/g, '').trim();
-            if (!line) continue;
-
-            let chunk: any;
-            try {
-              chunk = JSON.parse(line);
-            } catch {
-              continue;
-            }
-
-            if (chunk?.type === 'content' && typeof chunk.delta === 'string') {
-              onDelta(chunk.delta);
-            }
-
-            if (chunk?.type === 'error') {
-              const msg = typeof chunk.message === 'string' ? chunk.message : 'Errore stream';
-              onError?.(msg);
-              controller.abort();
-              return;
-            }
-          }
-        }
+        await done;
       } catch (e: any) {
         if (e?.name === 'AbortError') return;
         notifyError('Errore durante lo streaming della chat.');
       } finally {
-        await refreshChats(); // update sidebar and set last chat as active
+        await refreshChats();
       }
     })();
 
-    return { controller, done };
+    return { controller, done: wrappedDone };
   };
 
   return (
