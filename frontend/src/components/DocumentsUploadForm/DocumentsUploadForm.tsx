@@ -46,14 +46,12 @@ export default function DocumentsUploadForm() {
       const res = await documentsApi.uploadDocuments(fd);
 
       if (!res.ok) {
-        let msg = `Upload fallito (HTTP ${res.status}).`;
-        try {
-          const data = await res.json();
-          msg = data?.message || data?.detail || msg;
-        } catch {
-          // ignore problem
-        }
-        throw new Error(msg);
+        const msg =
+          typeof res.data === 'object' && res.data !== null
+            ? (res.data as any)?.message || (res.data as any)?.detail
+            : undefined;
+
+        throw new Error(msg ?? `Upload fallito (HTTP ${res.status}).`);
       }
 
       setSuccess('Caricamento completato.');
