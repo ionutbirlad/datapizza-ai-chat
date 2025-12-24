@@ -1,11 +1,13 @@
 import React, { useRef, useState } from 'react';
 
 import { documentsApi } from '../../api/documentsApi';
+import { useError } from '../../contexts/ErrorProvider';
 
 import './DocumentsUploadForm.css';
 
 export default function DocumentsUploadForm() {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const { notifyError } = useError();
 
   const [files, setFiles] = useState<File[]>([]);
   const [isUploading, setIsUploading] = useState(false);
@@ -46,19 +48,17 @@ export default function DocumentsUploadForm() {
       const res = await documentsApi.uploadDocuments(fd);
 
       if (!res.ok) {
-        const msg =
-          typeof res.data === 'object' && res.data !== null
-            ? (res.data as any)?.message || (res.data as any)?.detail
-            : undefined;
+        const shouldBeGlobal = res.kind === 'network' || res.kind === 'abort' || res.status >= 500;
 
-        throw new Error(msg ?? `Upload fallito (HTTP ${res.status}).`);
+        if (shouldBeGlobal) notifyError(res.errorMessage);
+        else setError(res.errorMessage);
+
+        return;
       }
 
       setSuccess('Caricamento completato.');
       setFiles([]);
       if (inputRef.current) inputRef.current.value = '';
-    } catch (e: any) {
-      setError(e?.message ?? 'Errore durante il caricamento.');
     } finally {
       setIsUploading(false);
     }

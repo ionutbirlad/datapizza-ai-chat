@@ -1,15 +1,18 @@
 import { Outlet } from 'react-router-dom';
 
 import { AuthProvider } from '../../contexts/AuthProvider';
+import { ErrorProvider } from '../../contexts/ErrorProvider';
 
 import './RootLayout.css';
 
 export default function RootLayout() {
   return (
     <div className="rootLayout">
-      <AuthProvider>
-        <Outlet />
-      </AuthProvider>
+      <ErrorProvider>
+        <AuthProvider>
+          <Outlet />
+        </AuthProvider>
+      </ErrorProvider>
     </div>
   );
 }
