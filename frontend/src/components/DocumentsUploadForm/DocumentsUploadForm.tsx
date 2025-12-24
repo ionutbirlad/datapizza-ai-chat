@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 
 import { documentsApi } from '../../api/documentsApi';
-import { useError } from '../../contexts/ErrorProvider';
+import { useError } from '../../contexts/ErrorProvider/ErrorProvider';
 
 import './DocumentsUploadForm.css';
 

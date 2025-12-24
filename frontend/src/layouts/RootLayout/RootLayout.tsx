@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router-dom';
 
 import { AuthProvider } from '../../contexts/AuthProvider';
-import { ErrorProvider } from '../../contexts/ErrorProvider';
+import { ErrorProvider } from '../../contexts/ErrorProvider/ErrorProvider';
 
 import './RootLayout.css';
 
