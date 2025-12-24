@@ -9,10 +9,6 @@ import type { ChatMessage } from '../../types/chat';
 
 import './ChatPage.css';
 
-function uid() {
-  return Math.random().toString(16).slice(2);
-}
-
 export default function ChatPage() {
   const { activeChat, initializeNewChat, sendMessageStream } = useChat();
 
