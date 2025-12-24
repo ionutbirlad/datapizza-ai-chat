@@ -4,27 +4,30 @@ import AppFooter from '../../components/AppFooter/AppFooter';
 import ChatSidebar from '../../components/ChatSidebar/ChatSidebar';
 
 import { ChatProvider } from '../../contexts/ChatProvider';
+import { UiProvider } from '../../contexts/UiProvider';
 
 import './AppLayout.css';
 
 export default function AppLayout() {
   return (
-    <div className="appLayout">
-      <AppHeader />
+    <UiProvider>
+      <div className="appLayout">
+        <AppHeader />
 
-      <div className="appLayout__body">
-        <ChatProvider>
-          <aside className="appLayout__sidebar">
-            <ChatSidebar />
-          </aside>
+        <div className="appLayout__body">
+          <ChatProvider>
+            <aside className="appLayout__sidebar">
+              <ChatSidebar />
+            </aside>
 
-          <main className="appLayout__content">
-            <Outlet />
-          </main>
-        </ChatProvider>
+            <main className="appLayout__content">
+              <Outlet />
+            </main>
+          </ChatProvider>
+        </div>
+
+        <AppFooter />
       </div>
-
-      <AppFooter />
-    </div>
+    </UiProvider>
   );
 }

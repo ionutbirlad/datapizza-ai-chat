@@ -14,6 +14,12 @@
   font-size: 14px;
 }
 
+.appHeader__documents-modal-trigger {
+  margin-right: 10px;
+  cursor: pointer;
+}
+
+.appHeader__documents-modal-trigger,
 .appHeader__user {
   font-size: 12px;
   opacity: 0.8;
@@ -29,6 +35,7 @@
     font-size: unset;
   }
 
+  .appHeader__documents-modal-trigger,
   .appHeader__user {
     font-size: 14px;
   }

@@ -35,7 +35,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
       setChatList(res.data);
 
-      // ✅ non resettare l'activeChat durante un refresh post-stream
+      // do not reset the activeChat during a post-stream refresh
       const preserve = opts?.preserveActive ?? true;
 
       if (!res.data.length) return;

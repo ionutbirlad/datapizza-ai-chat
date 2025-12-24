@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../../contexts/AuthProvider';
+import { useError } from '../../contexts//ErrorProvider/ErrorProvider';
 import { loginSchema } from '../../utils/schemas/auth.schema';
 import { authApi } from '../../api/authApi';
 
@@ -16,11 +17,13 @@ export default function LoginForm() {
 
   const navigate = useNavigate();
   const { login } = useAuth();
+  const { notifyError } = useError();
 
   const submitHandler = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (loading) return;
 
+    setError(null);
     setLoading(true);
 
     const data = { userId: input ?? '' };
@@ -32,22 +35,27 @@ export default function LoginForm() {
       return;
     }
 
-    try {
-      const res = await authApi.login(input);
+    const res = await authApi.login(input);
 
-      if (!res.ok) {
-        if (res.status === 422) setError('user_id non valido');
-        else setError('Errore di login');
-        return;
+    if (!res.ok) {
+      // atteso: input non valido
+      if (res.status === 422) {
+        setError('user_id non valido');
+      } else {
+        const shouldBeGlobal = res.kind === 'network' || res.kind === 'abort' || res.status >= 500;
+
+        if (shouldBeGlobal) notifyError(res.errorMessage);
+        else setError(res.errorMessage || 'Errore di login');
       }
 
-      login({ name: res.data.user_id, isAuthenticated: true });
-      navigate('/app/chat', { replace: true });
-    } catch (err) {
-      setError(`Failed to load data: ${err}`);
-    } finally {
       setLoading(false);
+      return;
     }
+
+    login({ name: res.data.user_id, isAuthenticated: true });
+    navigate('/app/chat', { replace: true });
+
+    setLoading(false);
   };
 
   if (loading) return <Loader loadingText="Caricamento..." />;
