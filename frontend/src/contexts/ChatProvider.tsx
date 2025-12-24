@@ -96,8 +96,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
   const sendMessageStream = (
     query: string,
-    onDelta: (delta: string) => void,
-    onError?: (message: string) => void,
+    onDelta: (_delta: string) => void,
+    onError?: (_message: string) => void,
   ) => {
     const controller = new AbortController();
 
