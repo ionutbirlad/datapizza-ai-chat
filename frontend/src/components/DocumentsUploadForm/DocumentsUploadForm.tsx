@@ -65,28 +65,31 @@ export default function DocumentsUploadForm() {
   };
 
   return (
-    <div>
-      <input
-        ref={inputRef}
-        type="file"
-        multiple
-        accept="application/pdf"
-        onChange={onPickFiles}
-        disabled={isUploading}
-      />
+    <div className="documentsUpload">
+      <label className="documentsUpload__label">
+        Seleziona PDF
+        <input
+          ref={inputRef}
+          type="file"
+          multiple
+          accept="application/pdf"
+          onChange={onPickFiles}
+          disabled={isUploading}
+        />
+      </label>
 
       {files.length > 0 && (
-        <ul>
+        <ul className="documentsUpload__fileList">
           {files.map((f) => (
-            <li key={f.name}>
+            <li key={`${f.name}-${f.size}`}>
               {f.name} ({Math.round(f.size / 1024)} KB)
             </li>
           ))}
         </ul>
       )}
 
-      {error && <p>{error}</p>}
-      {success && <p>{success}</p>}
+      {error && <p className="documentsUpload__error">{error}</p>}
+      {success && <p className="documentsUpload__success">{success}</p>}
 
       <button type="button" onClick={onUpload} disabled={isUploading || files.length === 0}>
         Carica
