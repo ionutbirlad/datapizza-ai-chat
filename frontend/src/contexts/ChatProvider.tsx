@@ -13,6 +13,11 @@ interface ChatContextValue {
   setActiveChat: (_chat: Chat) => void;
   initializeNewChat: (_query: string) => Chat;
   refreshChats: () => Promise<void>;
+  sendMessageStream: (
+    _query: string,
+    _onDelta: (_delta: string) => void,
+    _onError?: (_message: string) => void,
+  ) => { controller: AbortController; done: Promise<void> };
 }
 
 const ChatContext = createContext<ChatContextValue | undefined>(undefined);
@@ -89,6 +94,80 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
   const refreshChats = () => fetchChats({ preserveActive: true });
 
+  const sendMessageStream = (
+    query: string,
+    onDelta: (delta: string) => void,
+    onError?: (message: string) => void,
+  ) => {
+    const controller = new AbortController();
+
+    const done = (async () => {
+      const res = await fetch('/api/chat/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        signal: controller.signal,
+        body: JSON.stringify({ query, history: [] }),
+      });
+
+      if (!res.ok || !res.body) {
+        const msg = `Errore chat (HTTP ${res.status}).`;
+        const shouldBeGlobal = res.status >= 500 || res.status === 0;
+
+        if (shouldBeGlobal) notifyError(msg);
+        else onError?.(msg);
+
+        return;
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+
+          const lines = buffer.split('\n');
+          buffer = lines.pop() ?? '';
+
+          for (const rawLine of lines) {
+            const line = rawLine.replace(/\r/g, '').trim();
+            if (!line) continue;
+
+            let chunk: any;
+            try {
+              chunk = JSON.parse(line);
+            } catch {
+              continue;
+            }
+
+            if (chunk?.type === 'content' && typeof chunk.delta === 'string') {
+              onDelta(chunk.delta);
+            }
+
+            if (chunk?.type === 'error') {
+              const msg = typeof chunk.message === 'string' ? chunk.message : 'Errore stream';
+              onError?.(msg);
+              controller.abort();
+              return;
+            }
+          }
+        }
+      } catch (e: any) {
+        if (e?.name === 'AbortError') return;
+        notifyError('Errore durante lo streaming della chat.');
+      } finally {
+        await refreshChats(); // update sidebar and set last chat as active
+      }
+    })();
+
+    return { controller, done };
+  };
+
   return (
     <ChatContext.Provider
       value={{
@@ -99,6 +178,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setActiveChat,
         initializeNewChat,
         refreshChats,
+        sendMessageStream,
       }}
     >
       {children}
