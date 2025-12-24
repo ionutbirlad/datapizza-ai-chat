@@ -9,7 +9,7 @@ type GlobalError = {
 
 type ErrorContextValue = {
   error: GlobalError | null;
-  notifyError: (message: string) => void;
+  notifyError: (_message: string) => void;
   clearError: () => void;
 };
 
