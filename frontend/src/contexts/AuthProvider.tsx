@@ -1,5 +1,7 @@
 import { type ReactNode, useState, useEffect, createContext, useContext } from 'react';
+
 import { documentsApi } from '../api/documentsApi';
+import { useError } from './ErrorProvider/ErrorProvider';
 
 type User = {
   name: string;
@@ -7,6 +9,7 @@ type User = {
 };
 
 type AuthState = 'loading' | 'notAuthenticated' | 'authenticated';
+
 interface AuthContextValue {
   user: User;
   authState: AuthState;
@@ -20,46 +23,51 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [authState, setAuthState] = useState<AuthState>('loading');
   const [user, setUser] = useState<User>({ name: '', isAuthenticated: false });
 
+  const { notifyError } = useError();
+
   const login = (user: User) => {
     setUser(user);
     setAuthState('authenticated');
   };
 
-  const logout = () => setUser({ name: '', isAuthenticated: false });
+  const logout = () => {
+    setUser({ name: '', isAuthenticated: false });
+    setAuthState('notAuthenticated');
+  };
 
   useEffect(() => {
     let ignore = false;
 
-    async function checkAuthentication() {
+    const checkAuthentication = async () => {
       setAuthState('loading');
 
-      try {
-        const res = await documentsApi.pingAuth();
+      const res = await documentsApi.pingAuth();
 
-        if (ignore) return;
+      if (ignore) return;
 
-        if (!res.ok) {
-          if (res.status === 401 || res.status === 403) {
-            setAuthState('notAuthenticated');
-            logout();
-          }
+      if (!res.ok) {
+        // 🔐 caso normale: non autenticato
+        if (res.status === 401 || res.status === 403) {
+          logout();
           return;
         }
 
-        login({ name: 'Utente', isAuthenticated: true });
-      } catch (err) {
-        if (ignore) return;
+        // 🌐 errore serio → globale
+        notifyError(res.errorMessage || 'Errore durante il controllo autenticazione');
         logout();
-        throw new Error(`Failed to load data: ${err}`);
+        return;
       }
-    }
+
+      // ✅ autenticato
+      login({ name: 'Utente', isAuthenticated: true });
+    };
 
     checkAuthentication();
 
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [notifyError]);
 
   return (
     <AuthContext.Provider value={{ user, authState, login, logout }}>

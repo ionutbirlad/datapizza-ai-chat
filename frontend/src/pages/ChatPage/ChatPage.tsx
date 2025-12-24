@@ -9,12 +9,8 @@ import type { ChatMessage } from '../../types/chat';
 
 import './ChatPage.css';
 
-function uid() {
-  return Math.random().toString(16).slice(2);
-}
-
 export default function ChatPage() {
-  const { activeChat, initializeNewChat, refreshChats } = useChat();
+  const { activeChat, initializeNewChat, sendMessageStream } = useChat();
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -72,63 +68,24 @@ export default function ChatPage() {
     setInput('');
     setIsStreaming(true);
 
-    const controller = new AbortController();
+    const { controller, done } = sendMessageStream(
+      query,
+      (delta) => {
+        setMessages((prev) => {
+          const copy = [...prev];
+          const idx = copy.findIndex((m) => m.id === assistantId);
+          if (idx === -1) return prev;
+          copy[idx] = { ...copy[idx], content: copy[idx].content + delta, status: 'streaming' };
+          return copy;
+        });
+      },
+      (msg) => setError(msg),
+    );
+
     abortRef.current = controller;
 
     try {
-      const res = await fetch('/api/chat/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        signal: controller.signal,
-        body: JSON.stringify({ query, history: [] }),
-      });
-
-      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
-
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-
-        const lines = buffer.split('\n');
-        buffer = lines.pop() ?? '';
-
-        for (const rawLine of lines) {
-          const line = rawLine.replace(/\r/g, '').trim();
-          if (!line) continue;
-
-          let chunk: any;
-          try {
-            chunk = JSON.parse(line);
-          } catch {
-            continue;
-          }
-
-          if (chunk?.type === 'content' && typeof chunk.delta === 'string') {
-            const delta = chunk.delta;
-
-            setMessages((prev) => {
-              const copy = [...prev];
-              const idx = copy.findIndex((m) => m.id === assistantId);
-              if (idx === -1) return prev;
-              copy[idx] = { ...copy[idx], content: copy[idx].content + delta, status: 'streaming' };
-              return copy;
-            });
-          }
-
-          if (chunk?.type === 'error') {
-            setError(typeof chunk.message === 'string' ? chunk.message : 'Errore stream');
-            controller.abort();
-            break;
-          }
-        }
-      }
+      await done;
     } finally {
       setMessages((prev) => {
         const copy = [...prev];
@@ -139,7 +96,6 @@ export default function ChatPage() {
       });
 
       setIsStreaming(false);
-      await refreshChats(); // update sidebar and set last chat as active
       abortRef.current = null;
     }
   };
